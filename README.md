@@ -4,14 +4,14 @@ The canonical tutorial app: a reactive list with add / toggle / remove.
 
 Concepts demonstrated:
 
-- **Array signals** - `signal_array("todos")` holds an ordered list of
+- **Array signals** - `signal<any[]>("todos")` holds an ordered list of
   record maps; `.all()` snapshots it, `.set(rows)` writes it back.
 - **`<for each="todos" key="id">`** - one row subtree per item, diffed by
   the `key` field so focus / scroll survive edits. Row fields are read
   with the `{row.field}` form.
 - **Per-row actions** - buttons interpolate the row id into their own id
   (`id="rm|{row.id}"`); the global `on_click(id)` fallback parses the
-  prefix. Compare with the per-id `on("click", ...)` routing used for
+  prefix. Compare with the per-element `node.on("click", ...)` routing used for
   the static Add button.
 - **Derived presentation** - `mark` / `label_cls` / `check_cls` are
   computed in the script (`make_row`), keeping markup declarative.

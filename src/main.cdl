@@ -24,7 +24,7 @@ fn make_row(id, label, done) {
 
 // Every edit ends here: publish the rows, then refresh the count line.
 fn write_rows(rows) {
-    let todos = signal_array("todos");
+    let todos = signal<any[]>("todos");
     todos.set(rows);
     let left = 0;
     for r in rows {
@@ -36,11 +36,11 @@ fn write_rows(rows) {
     signal<string>("left_label").set(count);
 }
 
-// The current rows, as plain maps. `all()` hands back `any`, so the list and
-// each record are read through the `as any[]` / `as {any: any}` downcasts.
+// The current rows, as plain maps. A `signal<any[]>` hands back `any` items,
+// so each record is read through the `as {any: any}` downcast.
 fn current_rows() {
-    let todos = signal_array("todos");
-    let raw = todos.all() as any[];
+    let todos = signal<any[]>("todos");
+    let raw = todos.all();
     let out = [];
     for item in raw {
         out.push(item as {any: any});
@@ -48,9 +48,13 @@ fn current_rows() {
     return out;
 }
 
+// on_ready runs once the tree is mounted, so the buttons are there to look up.
+fn on_ready() {
+    document::get_by_id("add").on("click", "add_todo");
+    document::get_by_id("clear-done").on("click", "clear_done");
+}
+
 fn on_start() {
-    lumen::on("click", "add", "add_todo");
-    lumen::on("click", "clear-done", "clear_done");
     signal<int>("next_id").set(4);
 
     let rows = [];
@@ -60,7 +64,7 @@ fn on_start() {
     write_rows(rows);
 }
 
-fn add_todo(id: string) {
+fn add_todo(ev: int) {
     let draft = signal<string>("draft").get();
     if draft == "" { return; }
     let next = signal<int>("next_id");
@@ -73,7 +77,7 @@ fn add_todo(id: string) {
 }
 
 // candela has no closure value, so a filter is an explicit loop.
-fn clear_done(id: string) {
+fn clear_done(ev: int) {
     let kept = [];
     let rows = current_rows();
     for r in rows {
